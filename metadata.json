@@ -1,0 +1,6 @@
+{
+  "name": "Comptalys",
+  "description": "Cloud accounting and bookkeeping platform built for Cameroon and OHADA member countries under SYSCOHADA standards, with double-entry ledger, sales, purchases, banking reconciliation, financial reports, and AI accounting assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

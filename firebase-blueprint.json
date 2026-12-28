@@ -1,0 +1,328 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and UI preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "username": { "type": "string", "maxLength": 64 },
+        "preferredMode": { "type": "string", "enum": ["simple", "professional"] },
+        "activeCompanyId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "preferredMode", "createdAt", "updatedAt"]
+    },
+    "Company": {
+      "title": "Company",
+      "description": "OHADA legal entity / accounting organization.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "legalForm": { "type": "string", "maxLength": 40 },
+        "taxId": { "type": "string", "maxLength": 64 },
+        "tradeRegister": { "type": "string", "maxLength": 80 },
+        "country": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 240 },
+        "accountingStandard": { "type": "string", "enum": ["syscohada", "ifrs_uk"] },
+        "currency": { "type": "string", "enum": ["XAF", "XOF", "EUR", "USD", "GBP"] },
+        "fiscalYear": { "type": "integer" },
+        "vatRate": { "type": "number" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 48 },
+        "closedThroughDate": { "type": "string", "maxLength": 20 },
+        "seeded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "legalForm", "country", "currency", "fiscalYear", "vatRate", "createdAt", "updatedAt"]
+    },
+    "Account": {
+      "title": "Account",
+      "description": "SYSCOHADA Chart of Accounts entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 20, "pattern": "^[0-9A-Za-z]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "classNum": { "type": "integer" },
+        "type": { "type": "string", "enum": ["asset", "liability", "equity", "revenue", "expense"] },
+        "normalBalance": { "type": "string", "enum": ["debit", "credit"] },
+        "isSystem": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "openingBalance": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "code", "name", "classNum", "type", "normalBalance", "isSystem", "isActive", "openingBalance", "createdAt", "updatedAt"]
+    },
+    "Contact": {
+      "title": "Contact",
+      "description": "Customer or supplier directory record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "kind": { "type": "string", "enum": ["customer", "supplier", "both"] },
+        "name": { "type": "string", "maxLength": 160 },
+        "taxId": { "type": "string", "maxLength": 64 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 48 },
+        "city": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 240 },
+        "paymentTermsDays": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "kind", "name", "paymentTermsDays", "createdAt", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Balanced double-entry accounting journal voucher.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "reference": { "type": "string", "maxLength": 48 },
+        "date": { "type": "string", "maxLength": 20 },
+        "period": { "type": "string", "maxLength": 10 },
+        "journalCode": { "type": "string", "enum": ["OD", "VE", "AC", "BQ", "CA", "AN"] },
+        "description": { "type": "string", "maxLength": 320 },
+        "status": { "type": "string", "enum": ["draft", "pending_approval", "posted", "reversed"] },
+        "sourceType": { "type": "string", "enum": ["manual", "invoice", "bill", "payment", "receipt", "bank_tx", "transfer", "depreciation", "opening", "closing", "reversal"] },
+        "sourceId": { "type": "string", "maxLength": 128 },
+        "totalDebit": { "type": "number" },
+        "totalCredit": { "type": "number" },
+        "lines": { "type": "array", "description": "2 to 30 balanced debit/credit lines." },
+        "reversalOf": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "approvedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "reference", "date", "period", "journalCode", "description", "status", "sourceType", "totalDebit", "totalCredit", "lines", "createdAt", "updatedAt"]
+    },
+    "SalesDocument": {
+      "title": "SalesDocument",
+      "description": "Customer invoice, quotation, or credit note.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "docType": { "type": "string", "enum": ["invoice", "quote", "credit_note"] },
+        "number": { "type": "string", "maxLength": 48 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 160 },
+        "issueDate": { "type": "string", "maxLength": 20 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["draft", "sent", "partially_paid", "paid", "overdue", "cancelled"] },
+        "subtotal": { "type": "number" },
+        "taxRate": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "total": { "type": "number" },
+        "amountPaid": { "type": "number" },
+        "currency": { "type": "string", "enum": ["XAF", "XOF", "EUR", "USD", "GBP"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "recurringFreq": { "type": "string", "enum": ["none", "monthly", "quarterly", "annual"] },
+        "templateStyle": { "type": "string", "enum": ["executive", "classic", "minimal"] },
+        "journalId": { "type": "string", "maxLength": 128 },
+        "items": { "type": "array", "description": "Line items (1 to 30)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "docType", "number", "customerId", "customerName", "issueDate", "dueDate", "status", "subtotal", "taxRate", "taxAmount", "total", "amountPaid", "currency", "items", "createdAt", "updatedAt"]
+    },
+    "SupplierBill": {
+      "title": "SupplierBill",
+      "description": "Supplier bill, purchase invoice, or supplier credit note.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "docType": { "type": "string", "enum": ["bill", "credit_note"] },
+        "number": { "type": "string", "maxLength": 48 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 160 },
+        "issueDate": { "type": "string", "maxLength": 20 },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["draft", "received", "partially_paid", "paid", "overdue", "cancelled"] },
+        "subtotal": { "type": "number" },
+        "taxRate": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "total": { "type": "number" },
+        "amountPaid": { "type": "number" },
+        "currency": { "type": "string", "enum": ["XAF", "XOF", "EUR", "USD", "GBP"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "attachmentName": { "type": "string", "maxLength": 200 },
+        "recurringFreq": { "type": "string", "enum": ["none", "monthly", "quarterly", "annual"] },
+        "journalId": { "type": "string", "maxLength": 128 },
+        "items": { "type": "array", "description": "Line items (1 to 30)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "docType", "number", "supplierId", "supplierName", "issueDate", "dueDate", "status", "subtotal", "taxRate", "taxAmount", "total", "amountPaid", "currency", "items", "createdAt", "updatedAt"]
+    },
+    "BankTransaction": {
+      "title": "BankTransaction",
+      "description": "Imported or manual bank/cash/mobile money statement line.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "bankAccountCode": { "type": "string", "maxLength": 20 },
+        "date": { "type": "string", "maxLength": 20 },
+        "description": { "type": "string", "maxLength": 320 },
+        "reference": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["unreconciled", "matched", "reconciled"] },
+        "suggestedAccountCode": { "type": "string", "maxLength": 20 },
+        "matchedJournalId": { "type": "string", "maxLength": 128 },
+        "duplicateHash": { "type": "string", "maxLength": 128 },
+        "statementBatch": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "bankAccountCode", "date", "description", "amount", "status", "createdAt", "updatedAt"]
+    },
+    "BankRule": {
+      "title": "BankRule",
+      "description": "Configurable auto-categorization rule for bank statement imports.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "pattern": { "type": "string", "maxLength": 120 },
+        "targetAccountCode": { "type": "string", "maxLength": 20 },
+        "taxApplicable": { "type": "boolean" },
+        "direction": { "type": "string", "enum": ["in", "out", "both"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "pattern", "targetAccountCode", "taxApplicable", "direction", "isActive", "createdAt", "updatedAt"]
+    },
+    "FixedAsset": {
+      "title": "FixedAsset",
+      "description": "Fixed assets register entry for SYSCOHADA depreciation.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 160 },
+        "accountCode": { "type": "string", "maxLength": 20 },
+        "accumDeprAccountCode": { "type": "string", "maxLength": 20 },
+        "deprExpenseAccountCode": { "type": "string", "maxLength": 20 },
+        "acquisitionDate": { "type": "string", "maxLength": 20 },
+        "cost": { "type": "number" },
+        "residualValue": { "type": "number" },
+        "usefulLifeYears": { "type": "integer" },
+        "accumulatedDepreciation": { "type": "number" },
+        "method": { "type": "string", "enum": ["straight_line"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "code", "name", "accountCode", "accumDeprAccountCode", "deprExpenseAccountCode", "acquisitionDate", "cost", "residualValue", "usefulLifeYears", "accumulatedDepreciation", "method", "createdAt", "updatedAt"]
+    },
+    "Budget": {
+      "title": "Budget",
+      "description": "Annual account budget line for budget vs actual reporting.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "fiscalYear": { "type": "integer" },
+        "accountCode": { "type": "string", "maxLength": 20 },
+        "accountName": { "type": "string", "maxLength": 160 },
+        "annualAmount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fiscalYear", "accountCode", "accountName", "annualAmount", "createdAt", "updatedAt"]
+    },
+    "ClosingTask": {
+      "title": "ClosingTask",
+      "description": "Period-end closing checklist item.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "period": { "type": "string", "maxLength": 10 },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 60 },
+        "completed": { "type": "boolean" },
+        "note": { "type": "string", "maxLength": 320 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "period", "title", "category", "completed", "createdAt", "updatedAt"]
+    },
+    "SavedReport": {
+      "title": "SavedReport",
+      "description": "Saved custom report filter configuration.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "reportKey": { "type": "string", "maxLength": 60 },
+        "dateFrom": { "type": "string", "maxLength": 20 },
+        "dateTo": { "type": "string", "maxLength": 20 },
+        "comparePrior": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "reportKey", "dateFrom", "dateTo", "comparePrior", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile and mode preferences (PII owner-only)."
+    },
+    "/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/Company" },
+      "description": "Multi-organization legal entities owned by authenticated user."
+    },
+    "/companies/{companyId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/Account" },
+      "description": "SYSCOHADA Chart of Accounts per company."
+    },
+    "/companies/{companyId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/Contact" },
+      "description": "Customers and suppliers per company."
+    },
+    "/companies/{companyId}/journals/{journalId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Double-entry accounting journal entries per company."
+    },
+    "/companies/{companyId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/SalesDocument" },
+      "description": "Sales invoices, quotations, and credit notes."
+    },
+    "/companies/{companyId}/bills/{billId}": {
+      "schema": { "$ref": "#/entities/SupplierBill" },
+      "description": "Supplier bills and purchase credit notes."
+    },
+    "/companies/{companyId}/bankTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/BankTransaction" },
+      "description": "Bank and mobile money statement lines."
+    },
+    "/companies/{companyId}/bankRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/BankRule" },
+      "description": "Bank statement auto-categorization rules."
+    },
+    "/companies/{companyId}/fixedAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/FixedAsset" },
+      "description": "Fixed assets register and depreciation state."
+    },
+    "/companies/{companyId}/budgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/Budget" },
+      "description": "Annual account budget lines."
+    },
+    "/companies/{companyId}/closingTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/ClosingTask" },
+      "description": "Period-end closing checklist tasks."
+    },
+    "/companies/{companyId}/savedReports/{reportId}": {
+      "schema": { "$ref": "#/entities/SavedReport" },
+      "description": "Saved report filter configurations."
+    }
+  }
+}
